@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma dedicatória para você</title>
+<meta name="description" content="Uma dedicatória em áudio."><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and quiet, like a handwritten card.
+   IDEA: a letter with two recorded messages tucked inside.
+   PICTURE: two message cards, each with a large round play button and a waveform-like progress line.
+   COLOUR and TYPE: warm blush paper, deep wine ink, gold hairline; Cormorant italic + Karla.
+   LAYOUT: one centred column, greeting, two audio cards, short message, signature. */
+:root{color-scheme:light dark;--bg:#f6e9e4;--paper:#fffaf7;--ink:#3d1820;--soft:#8a5a62;--gold:#b8925a;--track:#ead7d1}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1214;--paper:#2a1b1e;--ink:#f3e3e1;--soft:#c9a5ab;--gold:#d6b47c;--track:#3d2a2e}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--paper),var(--bg));color:var(--ink);font:16px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,.sig,.card h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:520px;margin:0 auto;padding:clamp(36px,8vw,64px) 20px 48px;text-align:center}
+.to{margin:0;color:var(--soft);font-size:15px}
+h1{margin:4px 0 10px;font-size:clamp(36px,9vw,50px);line-height:1.05;text-wrap:balance}
+.lead{margin:0 auto 28px;max-width:36ch;color:var(--soft)}
+.list{display:grid;gap:16px}
+.card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;padding:18px 20px;text-align:left;background:var(--paper);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:18px;box-shadow:0 18px 40px -24px color-mix(in srgb,var(--ink) 45%,transparent);animation:rise .8s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 8px;font-size:26px;line-height:1.1}
+.btn{display:grid;place-items:center;width:64px;height:64px;border:0;border-radius:50%;background:var(--ink);color:var(--paper);cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn svg{width:24px;height:24px;fill:currentColor}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--track);cursor:pointer;touch-action:none}
+.bar b{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--gold)}
+.time{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.msg{margin:30px auto 0;max-width:38ch;font-size:17px}
+.sig{margin:12px 0 0;font-size:28px;color:var(--soft)}
+.rule{width:56px;height:1px;margin:30px auto 0;background:var(--gold)}
+.note{margin:12px 0 0;font-size:13px;color:var(--soft)}
+</style>
+<main>
+  <p class="to">Para você</p>
+  <h1>Uma mensagem, com a minha voz</h1>
+  <p class="lead">Coloca o fone ou aumenta o som e ouve com calma.</p>
+  <div class="list" id="list"></div>
+  <p class="msg">Gravei pensando em você.</p>
+  <p class="sig">Com carinho, Alexandre</p>
+  <div class="rule"></div>
+  <p class="note">Texto e áudio de exemplo. O definitivo entra aqui.</p>
+</main>
+<script>
+{
+  const tracks=[{title:'Para ouvir agora (página 2)',src:'audio.mp3'}];
+  const play='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  const pause='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+  const list=document.getElementById('list');
+  const players=[];
+  tracks.forEach((t,i)=>{
+    const card=document.createElement('div');card.className='card';
+    card.innerHTML='<button class="btn" type="button"></button><div><h2></h2><div class="bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div><div class="time"><span>0:00</span><span>0:00</span></div></div>';
+    card.querySelector('h2').textContent=t.title;
+    const a=new Audio(t.src);a.preload='metadata';
+    const btn=card.querySelector('.btn'),bar=card.querySelector('.bar'),fill=bar.querySelector('b'),[cur,dur]=card.querySelectorAll('.time span');
+    const setBtn=()=>{btn.innerHTML=a.paused?play:pause;btn.setAttribute('aria-label',(a.paused?'Ouvir ':'Pausar ')+t.title)};
+    setBtn();
+    btn.addEventListener('click',()=>{
+      if(a.paused){players.forEach(p=>{if(p!==a)p.pause()});a.play().catch(()=>{})}else a.pause();
+    });
+    a.addEventListener('play',setBtn);a.addEventListener('pause',setBtn);
+    a.addEventListener('ended',()=>{a.currentTime=0;setBtn()});
+    a.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(a.duration)});
+    a.addEventListener('timeupdate',()=>{
+      const p=a.duration?a.currentTime/a.duration*100:0;
+      fill.style.width=p+'%';bar.setAttribute('aria-valuenow',Math.round(p));cur.textContent=fmt(a.currentTime);
+    });
+    const seek=e=>{const r=bar.getBoundingClientRect();if(a.duration)a.currentTime=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*a.duration};
+    bar.addEventListener('pointerdown',e=>{seek(e);bar.setPointerCapture(e.pointerId)});
+    bar.addEventListener('pointermove',e=>{if(bar.hasPointerCapture(e.pointerId))seek(e)});
+    bar.addEventListener('keydown',e=>{if(e.key==='ArrowRight')a.currentTime+=5;if(e.key==='ArrowLeft')a.currentTime-=5});
+    players.push(a);list.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
