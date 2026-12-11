@@ -23,9 +23,9 @@ h1,.sig,.card h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:itali
 </head>
 <body>
 <style>
-main{max-width:520px;margin:0 auto;padding:clamp(36px,8vw,64px) 20px 48px;text-align:center}
+main{max-width:460px;min-height:100vh;margin:0 auto;padding:32px 20px;display:grid;align-content:center;text-align:center}
 .to{margin:0;color:var(--soft);font-size:15px}
-h1{margin:4px 0 10px;font-size:clamp(36px,9vw,50px);line-height:1.05;text-wrap:balance}
+h1{margin:0 0 28px;font-size:clamp(36px,9vw,50px);line-height:1.05;text-wrap:balance}
 .lead{margin:0 auto 28px;max-width:36ch;color:var(--soft)}
 .list{display:grid;gap:16px}
 .card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;padding:18px 20px;text-align:left;background:var(--paper);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:18px;box-shadow:0 18px 40px -24px color-mix(in srgb,var(--ink) 45%,transparent);animation:rise .8s ease-out both}
@@ -43,18 +43,12 @@ h1{margin:4px 0 10px;font-size:clamp(36px,9vw,50px);line-height:1.05;text-wrap:b
 .note{margin:12px 0 0;font-size:13px;color:var(--soft)}
 </style>
 <main>
-  <p class="to">Para você</p>
-  <h1>Uma mensagem, com a minha voz</h1>
-  <p class="lead">Coloca o fone ou aumenta o som e ouve com calma.</p>
+  <h1>Clique no play para ouvir</h1>
   <div class="list" id="list"></div>
-  <p class="msg">Gravei pensando em você.</p>
-  <p class="sig">Com carinho, Alexandre</p>
-  <div class="rule"></div>
-  <p class="note">Texto e áudio de exemplo. O definitivo entra aqui.</p>
 </main>
 <script>
 {
-  const tracks=[{title:'Para ouvir agora (página 1)',src:'audio.mp3'}];
+  const tracks=[{title:'',src:'audio.mp3'}];
   const play='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   const pause='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
@@ -62,11 +56,11 @@ h1{margin:4px 0 10px;font-size:clamp(36px,9vw,50px);line-height:1.05;text-wrap:b
   const players=[];
   tracks.forEach((t,i)=>{
     const card=document.createElement('div');card.className='card';
-    card.innerHTML='<button class="btn" type="button"></button><div><h2></h2><div class="bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div><div class="time"><span>0:00</span><span>0:00</span></div></div>';
-    card.querySelector('h2').textContent=t.title;
+    card.innerHTML='<button class="btn" type="button"></button><div><div class="bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div><div class="time"><span>0:00</span><span>0:00</span></div></div>';
+    
     const a=new Audio(t.src);a.preload='metadata';
     const btn=card.querySelector('.btn'),bar=card.querySelector('.bar'),fill=bar.querySelector('b'),[cur,dur]=card.querySelectorAll('.time span');
-    const setBtn=()=>{btn.innerHTML=a.paused?play:pause;btn.setAttribute('aria-label',(a.paused?'Ouvir ':'Pausar ')+t.title)};
+    const setBtn=()=>{btn.innerHTML=a.paused?play:pause;btn.setAttribute('aria-label',(a.paused?'Ouvir':'Pausar'))};
     setBtn();
     btn.addEventListener('click',()=>{
       if(a.paused){players.forEach(p=>{if(p!==a)p.pause()});a.play().catch(()=>{})}else a.pause();
